@@ -4,7 +4,7 @@ require_once './php/db_connect.php';
 
 // hier wordt de code geconnect aan de database en haalt de films op zodat ze netjes in de rij kunnen staan net zoals kleuters 
 try {
-    $stmt = $pdo->query("SELECT id, name, thumbnail FROM video");
+    $stmt = $pdo->query("SELECT id, movie, thumbnail FROM video");
     $movies = $stmt->fetchAll();
 } catch (Exception $e) {
     die("Database error: " . $e->getMessage());
@@ -38,13 +38,13 @@ try {
                         <?php if ($movie['thumbnail']): 
                             $thumbnailPath = (strpos($movie['thumbnail'], 'http') === 0) ? $movie['thumbnail'] : './thumbnails/' . $movie['thumbnail'];
                         ?>
-                            <img src="<?= htmlspecialchars($thumbnailPath) ?>" alt="<?= htmlspecialchars($movie['name']) ?>">
+                            <img src="<?= htmlspecialchars($thumbnailPath) ?>" alt="<?= htmlspecialchars($movie['movie']) ?>">
                         <?php else: ?>
                             <div class="no-thumbnail">No Image</div>
                         <?php endif; ?>
                     </div>
                     <!-- hier wordt de titel van de film opgehaald en netjes weergegeven niet zoals ik deze tekst nu schrijf-->
-                    <h3><?= htmlspecialchars($movie['name']) ?></h3>
+                    <h3><?= htmlspecialchars($movie['movie']) ?></h3>
                 </a>
             <?php endforeach; ?>
         </div>

@@ -7,7 +7,7 @@ $id = $_GET['id'] ?? 0;
 
 // hier haalt de code de naam en de video url op uit de database waar het opgeslagen is 
 try {
-    $stmt = $pdo->prepare("SELECT name, video FROM video WHERE id = ?");
+    $stmt = $pdo->prepare("SELECT movie, video, description FROM video WHERE id = ?");
     $stmt->execute([$id]);
     $video = $stmt->fetch();
 } catch (Exception $e) {
@@ -25,7 +25,7 @@ if (!$video) {
 <head>
     <meta charset="UTF-8">
     <!-- hier wordt de filmnaam opgehaald uit de database om hem in de titel te laten zien-->
-    <title><?= htmlspecialchars($video['name']) ?> | Barmflix</title>
+    <title><?= htmlspecialchars($video['movie']) ?> | Barmflix</title>
     <link rel="stylesheet" href="../styling/style.css">
 </head>
 <body>
@@ -35,7 +35,10 @@ if (!$video) {
 
     <div class="container player-section">
         <!-- de h1 is om de titel van de film te laten zien-->
-        <h1><?= htmlspecialchars($video['name']) ?></h1>
+        <h1><?= htmlspecialchars($video['movie']) ?></h1>
+        <?php if ($video['description']): ?>
+            <p class="description"><?= htmlspecialchars($video['description']) ?></p>
+        <?php endif; ?>
         <div class="video-wrapper">
             <!-- hier checked de code of the link wel geldig is om af te spelen-->
             <?php if (strpos($video['video'], '.mp4') !== false): ?>
