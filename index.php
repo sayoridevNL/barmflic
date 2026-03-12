@@ -1,8 +1,30 @@
 <?php
-//opnieuw wordt de database geconnect om de films op te halen 
-require_once './php/db_connect.php';
+session_start();
 
-// hier wordt de code geconnect aan de database en haalt de films op zodat ze netjes in de rij kunnen staan net zoals kleuters 
+// 1. Maak EERST verbinding met de database
+// Let op: index.php staat in de hoofdmap, dus we gaan de map 'php' in.
+require_once './php/db_connect.php'; 
+
+$userPfp = null;
+
+// 2. Nu pas kunnen we $pdo gebruiken
+if (isset($_SESSION['user_id'])) {
+    try {
+        // We halen de PFP op van de ingelogde gebruiker
+        $stmt = $pdo->prepare("SELECT profilePicture FROM `name` WHERE id = ?");
+        $stmt->execute([$_SESSION['user_id']]);
+        $currentUser = $stmt->fetch();
+        
+        if ($currentUser) {
+            $userPfp = $currentUser['profilePicture'];
+        }
+    } catch (Exception $e) {
+        // Als er iets misgaat, laten we het stilzwijgend falen of loggen we het
+        error_log($e->getMessage());
+    }
+}
+
+// 3. Je bestaande code om de films op te halen
 try {
     $stmt = $pdo->query("SELECT id, movie, thumbnail FROM video");
     $movies = $stmt->fetchAll();
@@ -19,12 +41,32 @@ try {
 </head>
 <body>
     <nav>
-        <div class="logo">BARMFLIX</div>
-        <div class="links">
-            <a href="./index.php">Browse</a>
-            <a href="./php/admin.php">Admin Panel</a>
-        </div>
-    </nav>
+    <a href="./index.php" class="logo">BARMFLIX</a>
+    <div class="links">
+        <a href="./index.php">Browse</a>
+        
+        <?php if (isset($_SESSION['user_id'])): ?>
+            <a href="./php/profile.php" class="profile-link" style="display: flex; align-items: center; gap: 8px;">
+                <?php 
+                    // Check of het bestand echt bestaat, anders default
+                    $imagePath = !empty($userPfp) && file_exists("./profile_pictures/" . $userPfp) 
+                                 ? "./profile_pictures/" . $userPfp 
+                                 : "./profile_pictures/default.png";
+                ?>
+                <img src="<?= $imagePath ?>" alt="PFP" style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 2px solid #39ff14;">
+                Mijn Profiel
+            </a>
+
+            <?php if ($_SESSION['isAdmin'] == 1): ?>
+                <a href="./php/admin.php">Admin Panel</a>
+            <?php endif; ?>
+            
+            <a href="./php/logout.php">Uitloggen</a>
+        <?php else: ?>
+            <a href="./php/login.php">Inloggen</a>
+        <?php endif; ?>
+    </div>
+</nav>
 
     <div class="container">
         <h1>Available Content</h1>
